@@ -1,98 +1,98 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Stack } from "expo-router";
+import { useState } from "react";
+import { ScrollView, View } from "react-native";
+import styles from "../AppStyles";
+import userData from "../data.json";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
 
-export default function HomeScreen() {
+import {
+  Appbar,
+  Avatar,
+  Card,
+  Divider,
+  FAB,
+  Searchbar,
+  Text,
+  useTheme
+} from "react-native-paper";
+
+
+export default function App() {
+  const theme = useTheme();
+  const [searchVisible, setSearchVisible] = useState(false);
+  const [query, setQuery] = useState("");
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <Appbar.Header style={{ backgroundColor: theme.colors.secondary }}>
+  <Appbar.Content
+    title="User List"
+    titleStyle={{ color: "white" }}
+    style={{ flex: searchVisible ? 0 : 1 }}
+  />
+
+  {searchVisible && (
+    <Searchbar
+      placeholder="Search..."
+      value={query}
+      onChangeText={setQuery}
+      style={{
+        flex: 1,
+        height: 40,
+        marginRight: 5,
+      }}
+      inputStyle={{ fontSize: 14, textAlign: "center"}}
+    />
+  )}
+
+  <Appbar.Action
+    icon={searchVisible ? "close" : "magnify"}
+    iconColor="white"
+    onPress={() => {
+      setSearchVisible(!searchVisible);
+      if (searchVisible) setQuery("");
+    }}
+  />
+</Appbar.Header>
+
+      <Divider style={{ backgroundColor: "white" }} />
+
+      <ScrollView
+        style={[styles.screen, {backgroundColor: theme.colors.secondary}]}
+        contentContainerStyle={styles.scrollContainer}
+      >
+        <View>
+          
+        </View>
+        {userData.map((users, index) => (
+          <Card key={index} mode="elevated" style={[styles.card, {backgroundColor: theme.colors.background}]} >
+            <Card.Content style={styles.cardContent}>
+              <Avatar.Image
+                size={50}
+                source={{ uri: users.photo_url }}
+              />
+
+              <View style={styles.textContainer}>
+                <Text style={styles.boldText}>
+                  {users.name}
+                </Text>
+                <Text variant="bodyMedium">
+                  {users.email}
+                </Text>
+              </View>
+            </Card.Content>
+            <Divider />
+          </Card>
+        ))}
+      </ScrollView>
+
+      <FAB
+        icon="plus"
+        style={styles.fab}
+        onPress={() => console.log("Tambah User")}
+      />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
